@@ -50,6 +50,11 @@ is used somewhere else, this file wins.
   makes the DOM. The checks never mention jsdom; they only know the seam
   (`lib/dom.ts`). This is what keeps the checks pure and testable.
 
+- **Parse once** — "parse" means turning a string of HTML into a DOM tree,
+  so code can read the page's structure. This server parses a page exactly
+  once per request. Every answer reads the same parsed document, so the page
+  is never parsed twice.
+
 - **Head** — the top section of a page, invisible to readers but read by
   search engines: the `<title>` and the `<meta>` tags.
 
@@ -71,8 +76,8 @@ is used somewhere else, this file wins.
   titles and their importance.
 
 - **Image alt** — the `alt` attribute on an `<img>`: the text describing the
-  image, shown when the image cannot be and read by search engines. An image
-  without `alt` is **missing alt**.
+  image. It shows when the image cannot be displayed. Search engines read it
+  too. An image without `alt` is **missing alt**.
 
 ## The parts the readability check reads
 
@@ -94,11 +99,22 @@ is used somewhere else, this file wins.
   finder flags any paragraph over the limit (5 by default) — but only real
   `<p>` paragraphs, never list or quote prose.
 
+- **maxWords** — the caller's own sentence-length limit. `check_readability`
+  accepts it as an optional input. The default is 20 words.
+
+- **maxSentences** — the caller's own sentences-per-paragraph limit.
+  `check_readability` accepts it as an optional input. The default is 5
+  sentences.
+
 - **Readability finder** — a check that *finds* problems and points at them;
   it does not hand out a pass/fail grade. Each one returns **findings**.
 
 - **Finding** — one located problem: which paragraph, which sentence, the
   offending text, the measured value, and the limit it exceeded.
+
+- **paragraphsScanned** — how many prose blocks the check actually read. A
+  page with no prose answers zero. An empty findings list can mean "checked
+  and clean" or "nothing to check". The count keeps those two cases apart.
 
 ## The internet parts
 
@@ -114,12 +130,17 @@ is used somewhere else, this file wins.
   structured result** (`{ status: "fetch_failed", reason, detail? }`), never
   an error that ends the conversation.
 
+- **page_too_large** — a fetch failure reason. The page was bigger than
+  5 MB (megabytes). The server stops the download and reports this reason
+  instead of loading the whole page into memory.
+
 - **Timeout** — giving up after waiting too long (10 seconds here) so a slow
   page never hangs the server.
 
 - **SSRF** — a class of attack where a server is tricked into fetching
-  addresses on a private network. Vercel protects this server from it, so the
-  code keeps only a scheme check and a timeout. A server on your own
+  addresses on a private network. This server relies on Vercel to protect it
+  from that attack; we have not verified that protection ourselves. The code
+  keeps only a scheme check and a timeout. A server on your own
   infrastructure would need stricter checks.
 
 ## The project parts
@@ -131,7 +152,9 @@ is used somewhere else, this file wins.
   description, canonical, og tags, robots meta, heading outline, image-alt
   coverage).
 
-- **check_readability** — the tool returning the readability findings.
+- **check_readability** — the tool returning the readability findings. It
+  accepts an optional `maxWords` and `maxSentences`. That lets a client check
+  a page against its own style guide.
 
 - **CI (Continuous Integration)** — GitHub's automatic checks: the type
   check and the unit tests, run on every push. There is no separate "build"

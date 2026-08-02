@@ -41,7 +41,7 @@ Two of those fields are little objects of their own. `HeadingOutline` counts "ho
 
 ### Title and meta, through one shared helper
 
-Reading the `<title>` and `<meta>` tags is in a separate tiny file, `lib/head.ts`. So both tools use the exact same reading. Its header explains why: "Both tools reach for the same two helpers here, so if one reading ever drifts, it drifts for every tool at once."
+Reading the `<title>` and `<meta>` tags is in a separate tiny file, `lib/head.ts`. So both tools use the exact same reading. Its header explains why: "Both tools use the same two helpers here, so if one reading ever drifts, it drifts for every tool at once."
 
 `titleOf` is "The page's title, with stray whitespace trimmed away" — `titleOf(document)` returns `document.title.trim()`. `metaContentOf` reads the content of a `<meta name="...">` tag, trimmed, or `""` if absent. The snapshot calls it three times: for `description`, for `robots`, and for whichever other meta it needs. So the meta description and the robots meta are read by the same helper, with a different name.
 
@@ -75,7 +75,7 @@ The test "reports empty strings and zero counts when nothing is present" pins th
 
 The only step that is special is reading the page.
 
-The whole file is built to make that easy: it "only reads the document it is handed (never the network), so it can be tested with canned HTML." There is no network call and no waiting. The input is HTML, and the output is a snapshot.
+The whole file is built to make that easy: it "only reads the document it is handed (never the network), so it can be tested with canned HTML." The parsing happens before this file runs, in lib/analyze.ts. There is no network call and no waiting. The input is a parsed document, and the output is a snapshot.
 
 ## Sources
 

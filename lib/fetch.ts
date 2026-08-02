@@ -9,10 +9,11 @@
  * not a web page", "it took too long" are normal situations on the internet,
  * and the tools answer them with a readable result instead of crashing.
  *
- * A note for the curious: a production server on your own infrastructure would
- * need stricter checks here (for example, making sure the URL does not point
- * at private company networks). Vercel already protects this server from
- * those tricks, so the simple checks below are enough.
+ * A note for the curious: this server runs on Vercel. We rely on Vercel to
+ * protect it from SSRF-style tricks (for example, making sure the URL does
+ * not point at private company networks). We have not verified that
+ * protection ourselves. A server on your own infrastructure would need
+ * stricter checks here.
  */
 
 /** The kinds of problem fetchPage can report. */
@@ -22,6 +23,7 @@ export type FetchFailureReason =
   | "timeout" // the page took too long
   | "non_html_content_type" // it answered, but with something other than a web page
   | "http_error" // it answered with an error status (404, 500, ...)
+  | "page_too_large" // the page was bigger than 5 MB
   | "network_error"; // we could not reach it at all
 
 /** Everything fetchPage can answer with: success or a structured failure. */
@@ -34,6 +36,9 @@ const TIMEOUT_MS = 10_000;
 
 /** Content types that mean "this is a web page". */
 const HTML_CONTENT_TYPES = ["text/html", "application/xhtml+xml"];
+
+/** The biggest page we will load. A bigger page fails with "page_too_large". */
+export const MAX_PAGE_BYTES = 5 * 1024 * 1024; // 5 MB
 
 /** Who we say we are when we ask a website for its page. */
 const USER_AGENT = "Mozilla/5.0 (compatible; seo-page-checker-mcp/0.1)";
@@ -74,7 +79,49 @@ export async function fetchPage(rawUrl: string): Promise<FetchPageResult> {
       return { ok: false, reason: "non_html_content_type" };
     }
 
-    const html = await response.text();
+    // The page can tell us its own size up front. That size lives in a header
+    // called "content-length". If it is already over the cap, we refuse before
+    // any part of the page is downloaded.
+    const declaredBytes = Number(response.headers.get("content-length"));
+    if (Number.isFinite(declaredBytes) && declaredBytes > MAX_PAGE_BYTES) {
+      return { ok: false, reason: "page_too_large" };
+    }
+
+    const body = response.body;
+    if (body === null) {
+      // A rare empty answer: no bytes at all to read. Not a page to analyze.
+      return {
+        ok: false,
+        reason: "network_error",
+        detail: "the response had no body to read",
+      };
+    }
+
+    // Read the page in small chunks and count the bytes as they arrive. This
+    // lets us stop early on a too-large page instead of loading it all.
+    const reader = body.getReader();
+    const decoder = new TextDecoder();
+    let html = "";
+    let totalBytes = 0;
+
+    while (true) {
+      const result = await reader.read();
+      if (result.done) {
+        break;
+      }
+      totalBytes += result.value.byteLength;
+      if (totalBytes > MAX_PAGE_BYTES) {
+        // Too big. Stop the download now, before the whole page loads.
+        await reader.cancel();
+        return { ok: false, reason: "page_too_large" };
+      }
+      // Turn this chunk of bytes into text. "stream: true" keeps a character
+      // whole when it is split across two chunks.
+      html += decoder.decode(result.value, { stream: true });
+    }
+    // Write out any leftover bytes the decoder was still holding.
+    html += decoder.decode();
+
     return {
       ok: true,
       finalUrl: response.url,

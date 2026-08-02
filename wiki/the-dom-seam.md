@@ -4,6 +4,8 @@ name: the-dom-seam
 description: "Why the checks use an injected parser (lib/dom.ts) instead of calling jsdom directly: one seam, easy to test and swap."
 type: topic
 sources:
+  - url: file:CONTEXT.md
+    retrieved: 2026-08-01
   - url: file:lib/dom.ts
     retrieved: 2026-08-01
   - url: file:lib/nodeDom.ts
@@ -22,7 +24,7 @@ A **seam** is a fixed meeting point between two parts of a program. Each side ag
 
 The idea has one job here: it separates "the checks that ask questions" from "the library that builds the tree." `CONTEXT.md` names it in the shared vocabulary:
 
-> "DOM adapter (the "DOM seam") — the one place that decides which library makes the DOM. The checks never mention jsdom; they only know the seam (`lib/dom.ts`). This is what keeps the checks pure and testable."
+> "DOM adapter (the 'DOM seam') — the one place that decides which library makes the DOM. The checks never mention jsdom; they only know the seam (`lib/dom.ts`). This is what keeps the checks pure and testable."
 
 ## What lib/dom.ts declares
 
@@ -44,9 +46,9 @@ An `AuditDom` is anything that can take an HTML string and give back a DOM docum
 
 `lib/nodeDom.ts` is the real implementation. Its header introduces it:
 
-> "The real "browser" for our server: a library called jsdom that can read HTML and build a DOM document in memory, with no window on screen."
+> "The real 'browser' for our server: a library called jsdom that can read HTML and build a DOM document in memory, with no window on screen."
 
-It defines a function `createNodeDom()` that returns an `AuditDom`. The function is described in one comment line. It says: "One jsdom window's parser, dressed up as our AuditDom." Then it builds a jsdom window once, and answers every `parse` call through that window's `DOMParser`:
+It defines a function `createNodeDom()` that returns an `AuditDom`. The function is described in one comment line. It says: "One jsdom window's parser, wrapped to look like our AuditDom." Then it builds a jsdom window once, and answers every `parse` call through that window's `DOMParser`:
 
 ```ts
 export function createNodeDom(): AuditDom {
@@ -82,7 +84,7 @@ export function analyzePage(
 ): AnalyzePageResult {
 ```
 
-`analyzePage` receives a `dom` and never asks where it came from. It feeds the DOM to `buildHeadSnapshot` for the SEO answer and to `proseBlocksOf` for the readability answer. The repo's AGENTS.md guide describes the whole design in one line: "it reads pages through the injected DOM seam (`lib/dom.ts` + `lib/nodeDom.ts`), never the network directly."
+`analyzePage` receives a `dom` and never asks where it came from. It parses the HTML once. Then it feeds that one document to `buildHeadSnapshot` and to `proseBlocksOf`. The repo's AGENTS.md guide describes the whole design in one line: "it reads pages through the injected DOM seam (`lib/dom.ts` + `lib/nodeDom.ts`), never the network directly."
 
 ## Why the seam matters for this repo
 

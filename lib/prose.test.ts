@@ -12,7 +12,8 @@ import { createNodeDom } from "./nodeDom";
 const dom = createNodeDom();
 
 /** Prose blocks, the way the rest of the code gets them. */
-const blocksOf = (html: string): ProseBlock[] => proseBlocksOf(html, dom);
+const blocksOf = (html: string): ProseBlock[] =>
+  proseBlocksOf(dom.parse(html, "text/html"));
 
 const SHORT = "Short one.";
 

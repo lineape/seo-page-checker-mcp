@@ -5,13 +5,13 @@
  * foundation — Title, meta description, canonical, Open Graph tags, robots
  * meta, heading outline, and image-alt coverage — as one stable JSON shape.
  *
- * It only reads the document it is handed (never the network), so it can be
- * tested with canned HTML. When a value is missing, it comes back as an empty
- * string or a zero count — not an error. That is deliberate: "no title tag" is
- * useful SEO information, not a crash.
+ * The caller (lib/analyze.ts) parses the HTML once and hands this file the
+ * parsed document. It only reads the document it is handed (never the
+ * network), so it can be tested with canned HTML. When a value is missing, it
+ * comes back as an empty string or a zero count — not an error. That is
+ * deliberate: "no title tag" is useful SEO information, not a crash.
  */
 import { metaContentOf, titleOf } from "./head";
-import type { AuditDom } from "./dom";
 
 export interface OgTag {
   /** The Open Graph property, e.g. "og:title". */
@@ -56,13 +56,15 @@ type HeadingLevel = "h1" | "h2" | "h3" | "h4" | "h5" | "h6";
 
 const HEADING_SELECTOR = "h1, h2, h3, h4, h5, h6";
 
-/** Build the full snapshot from fetched HTML and the page's final URL. */
+/**
+ * Build the full snapshot from a parsed document and the page's final URL.
+ * The caller already turned the HTML into a document; this function only
+ * reads it. It never parses HTML itself.
+ */
 export function buildHeadSnapshot(
-  html: string,
+  document: Document,
   finalUrl: string,
-  dom: AuditDom,
 ): InspectPageSnapshot {
-  const document = dom.parse(html, "text/html");
   return {
     url: finalUrl,
     title: titleOf(document),

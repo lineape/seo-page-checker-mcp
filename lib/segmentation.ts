@@ -4,11 +4,11 @@
  * Sentence splitting for the readability check. Given one paragraph of text,
  * it returns the list of sentences inside it.
  *
- * This is hand-rolled and deterministic on purpose. We never use the browser's
- * built-in "Intl.Segmenter" sentence splitter because its answer can change
- * between systems and versions — and our readability scores would change with
- * it. Hand-rolled means the same input always gives the same output,
- * everywhere.
+ * This is written by hand and deterministic on purpose. We never use the
+ * browser's built-in "Intl.Segmenter" sentence splitter because its answer
+ * can change between systems and versions — and our readability scores would
+ * change with it. Written by hand means the same input always gives the same
+ * output, everywhere.
  */
 
 /**

@@ -45,7 +45,7 @@ GitHub's own description of the feature: "Automate, customize, and execute your 
 1. `npm run typecheck` — "the type checker (a safety net for mistakes)"
 2. `npm test` — "the unit tests"
 
-"If either fails, the push is flagged on GitHub," the comment continues. The README states the result: "Every time you push to GitHub, Vercel redeploys automatically, and the checks in `.github/workflows/ci.yml` run first — so a broken change never reaches the live server."
+"If either fails, the push is flagged on GitHub," the comment continues. The README states the result: "Every time you push to GitHub, Vercel redeploys automatically. The checks in `.github/workflows/ci.yml` run first, so a broken change never reaches the live server."
 
 That ordering matters. The checks run first. If they fail, the push is flagged *before* the broken code becomes the live server.
 
@@ -72,7 +72,7 @@ The workflow file (`.github/workflows/ci.yml`) does its work in four named steps
 
 ## What this repo's README documents
 
-The deploy walkthrough is in the README under "Deploy it (free, on Vercel)" — four numbered steps from "Push this repository to your GitHub account" through pointing Claude Code at the live URL. The same README also explains the CI design in "How we know it works": "GitHub runs both on every push. There is no 'build' step — Vercel compiles the one function itself when it deploys, so the tests and type check are all CI needs."
+The deploy walkthrough is in the README under "Deploy it (free, on Vercel)" — four numbered steps from "Push this repository to your GitHub account" through pointing Claude Code at the live URL. The same README also explains the CI design in "How we know it works": "GitHub runs both on every push. There is no 'build' step. Vercel compiles the one function itself when it deploys, so the tests and type check are all CI needs."
 
 ## Sources
 

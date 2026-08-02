@@ -10,7 +10,6 @@
  * other bits are NOT prose — a reader does not read them as paragraphs, and
  * grading them as paragraphs would give a nonsense readability score.
  */
-import type { AuditDom } from "./dom";
 
 /** Which kind of container a prose block came from. */
 export type ProseSource = "p" | "li" | "blockquote";
@@ -33,13 +32,13 @@ export interface ProseBlock {
 }
 
 /**
- * Turn a page's HTML into its list of prose blocks, in page order. An empty or
- * prose-free page gives an empty list.
+ * Turn a page's DOM document into its list of prose blocks, in page order.
+ * The caller already turned the HTML into a document; this function only
+ * walks the body. It never parses HTML itself. An empty or prose-free page
+ * gives an empty list.
  */
-export function proseBlocksOf(html: string, dom: AuditDom): ProseBlock[] {
-  if (!html.trim()) return [];
-  const body = dom.parse(html, "text/html").body;
-  return collectProse(body);
+export function proseBlocksOf(document: Document): ProseBlock[] {
+  return collectProse(document.body);
 }
 
 const PROSE_TAGS = new Set<ProseSource>(["p", "li", "blockquote"]);

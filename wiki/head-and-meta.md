@@ -85,11 +85,11 @@ The `<meta name="robots">` value — what the page tells search engines about in
 
 Two files share the reading work.
 
-`lib/head.ts` has the two small helpers every tool uses: `titleOf` and `metaContentOf`. Its header explains why they are shared: "Both tools reach for the same two helpers here, so if one reading ever drifts, it drifts for every tool at once."
+`lib/head.ts` has the two small helpers every tool uses: `titleOf` and `metaContentOf`. Its header explains why they are shared: "Both tools use the same two helpers here, so if one reading ever drifts, it drifts for every tool at once."
 
 `lib/headSnapshot.ts` assembles the full answer.
 
-`buildHeadSnapshot(html, finalUrl, dom)` parses the HTML into a DOM and calls each reader for its field. It describes its own job as "a snapshot of a page's on-page SEO foundation — Title, meta description, canonical, Open Graph tags, robots meta, heading outline, and image-alt coverage — as one stable JSON shape."
+`buildHeadSnapshot(document, finalUrl)` reads a document the caller already parsed and calls each reader for its field. It describes its own job as "a snapshot of a page's on-page SEO foundation — Title, meta description, canonical, Open Graph tags, robots meta, heading outline, and image-alt coverage — as one stable JSON shape."
 
 One design choice matters when you read the answers. A missing field is not an error:
 

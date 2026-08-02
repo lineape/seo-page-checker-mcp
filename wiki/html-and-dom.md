@@ -81,7 +81,7 @@ Code has no eyes. It cannot look at the page shown on screen, the way a person d
 
 That is why this server never works with the raw HTML text for a long time. The header of `lib/dom.ts` explains:
 
-> "The checks work against a page's structure (the DOM — the tree of titles, paragraphs, links and images that makes up a page). But this server is NOT a browser."
+> "The checks work against a web page's structure (the DOM — the tree of titles, paragraphs, links and images that makes up a page). But this server is NOT a browser."
 
 So the server first turns the fetched HTML text into a DOM tree. Then it reads the tree to answer its questions. [[jsdom]] is the library that builds the tree. [[the-dom-seam]] explains how the two are kept apart.
 

@@ -6,6 +6,8 @@ type: topic
 sources:
   - url: https://developers.google.com/search/docs/fundamentals/creating-helpful-content
     retrieved: 2026-08-01
+  - url: file:lib/analyze.ts
+    retrieved: 2026-08-02
   - url: file:lib/finders.ts
     retrieved: 2026-08-01
   - url: file:README.md
@@ -46,6 +48,10 @@ export const FINDER_DEFAULTS: FinderConfig = {
 
 The thresholds are defaults, not laws: "Both thresholds come with sensible defaults and can be overridden by a caller. This server just uses the defaults." You can think of them as shared assumptions about what ordinary readers handle comfortably.
 
+A client can set its own limits. `check_readability` accepts two optional inputs: `maxWords` and `maxSentences`. The server passes them to `readabilityAnswer`, which forwards them to the finders. So a writer can check a page against their own style guide.
+
+Missing or nonsense values quietly fall back. A negative or fractional limit is clamped to a safe positive whole number. A missing limit uses the default.
+
 ## What a Finding looks like
 
 A "finder" doesn't hand out a score; it hands back findings. The header of lib/finders.ts is explicit: "The checks are 'finders', not graders — they point at problems instead of giving a pass/fail score."
@@ -53,6 +59,18 @@ A "finder" doesn't hand out a score; it hands back findings. The header of lib/f
 Each finding locates the problem. It names the paragraph, the sentence inside it, the offending text, the measured value, and the limit it exceeded. For a paragraph finding the text is deliberately shortened. The code comment says: "a very long excerpt is not useful in a chat window."
 
 So the tool's answer is a list you can act on: this sentence here, 28 words, limit 20. Fix it or leave it — you decide, not the tool.
+
+Each finding also reports the limit it was measured against. When a client sets `maxWords` to 1, the findings say `limit: 1`. The client always knows which rule fired.
+
+## The answer also says how much it checked
+
+The answer lists the findings. It also reports `paragraphsScanned` — how many prose blocks the check actually read.
+
+The count exists because an empty findings list is ambiguous. It can mean the page was checked and found clean. It can also mean there was no prose to check.
+
+A page that renders everything with JavaScript is the real example. The server fetches HTML with no prose in it. The findings are empty, but the page was not checked. Zero scanned says so.
+
+A non-zero count with an empty list means the page was checked and found clean.
 
 ## The honest caveat
 
@@ -78,6 +96,8 @@ A clean readability report means the writing is easy to read. It is not a promis
 
 ## Summary
 
-The readability tool flags every sentence over 20 words and every paragraph over 5 sentences, locating and measuring each one. The reason is readers: hard-to-read text loses people. Google's systems "are designed to prioritize helpful, reliable information that's created to benefit people."
+The readability tool flags every sentence over 20 words and every paragraph over 5 sentences, locating and measuring each one. The reason is readers: hard-to-read text loses people. Google's systems "are designed to prioritize helpful, reliable information that's created to benefit people." The client can set its own limits with the optional `maxWords` and `maxSentences` inputs.
 
 There is no word-count rule — Google says so explicitly. So the connection to rankings is indirect and unguaranteed. Treat the findings as a readability checklist for people, not a score search engines will reward.
+
+The answer also says how much prose it read. A page with no prose is never mistaken for a clean page.
