@@ -51,7 +51,7 @@ The reasoning is consistent. A caption, a line of code, or a table cell is not a
 
 ## How the code decides
 
-The entry point is `proseBlocksOf(html, dom)`. It takes a page's HTML and turns it into the document tree. Then it walks the whole body, collecting prose blocks in page order. An empty or prose-free page gives an empty list.
+The entry point is `proseBlocksOf(document)`. The caller already turned the page's HTML into the document tree. This function only walks the whole body, collecting prose blocks in page order. An empty or prose-free page gives an empty list.
 
 Two rules shape the walk:
 

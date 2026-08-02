@@ -11,7 +11,7 @@ import { createNodeDom } from "./nodeDom";
 import { FINDER_DEFAULTS, resolveFinderConfig, runFinders } from "./finders";
 
 const dom = createNodeDom();
-const blocksOf = (html: string) => proseBlocksOf(html, dom);
+const blocksOf = (html: string) => proseBlocksOf(dom.parse(html, "text/html"));
 
 const SHORT = "Short one.";
 // 6 sentences of 4 words each — over the default 5-per-paragraph limit but

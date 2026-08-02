@@ -15,7 +15,7 @@ function snapshot(
   html: string,
   url = "https://example.com/",
 ): InspectPageSnapshot {
-  return buildHeadSnapshot(html, url, dom);
+  return buildHeadSnapshot(dom.parse(html, "text/html"), url);
 }
 
 describe("buildHeadSnapshot", () => {

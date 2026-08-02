@@ -82,7 +82,7 @@ export function analyzePage(
 ): AnalyzePageResult {
 ```
 
-`analyzePage` receives a `dom` and never asks where it came from. It feeds the DOM to `buildHeadSnapshot` for the SEO answer and to `proseBlocksOf` for the readability answer. The repo's AGENTS.md guide describes the whole design in one line: "it reads pages through the injected DOM seam (`lib/dom.ts` + `lib/nodeDom.ts`), never the network directly."
+`analyzePage` receives a `dom` and never asks where it came from. It parses the HTML once. Then it feeds that one document to `buildHeadSnapshot` and to `proseBlocksOf`. The repo's AGENTS.md guide describes the whole design in one line: "it reads pages through the injected DOM seam (`lib/dom.ts` + `lib/nodeDom.ts`), never the network directly."
 
 ## Why the seam matters for this repo
 

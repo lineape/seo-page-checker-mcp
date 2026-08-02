@@ -89,7 +89,7 @@ Two files share the reading work.
 
 `lib/headSnapshot.ts` assembles the full answer.
 
-`buildHeadSnapshot(html, finalUrl, dom)` parses the HTML into a DOM and calls each reader for its field. It describes its own job as "a snapshot of a page's on-page SEO foundation — Title, meta description, canonical, Open Graph tags, robots meta, heading outline, and image-alt coverage — as one stable JSON shape."
+`buildHeadSnapshot(document, finalUrl)` reads a document the caller already parsed and calls each reader for its field. It describes its own job as "a snapshot of a page's on-page SEO foundation — Title, meta description, canonical, Open Graph tags, robots meta, heading outline, and image-alt coverage — as one stable JSON shape."
 
 One design choice matters when you read the answers. A missing field is not an error:
 

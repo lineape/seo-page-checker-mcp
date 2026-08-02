@@ -26,7 +26,7 @@ import { createMcpHandler } from "mcp-handler";
 import { z } from "zod";
 import { fetchPage, type FetchPageResult } from "../lib/fetch";
 import { createNodeDom } from "../lib/nodeDom";
-import { analyzePage } from "../lib/analyze";
+import { inspectAnswer, parsePage, readabilityAnswer } from "../lib/analyze";
 
 // One DOM adapter for the whole server: jsdom reads the HTML each tool fetches.
 const dom = createNodeDom();
@@ -51,9 +51,19 @@ const handler = createMcpHandler(
       async ({ url }) => {
         const page = await fetchPage(url);
         if (!page.ok) return fetchFailure(page);
-        const { head } = analyzePage(page.html, page.finalUrl, dom);
+        // Parse the page once. This tool reads only its own answer from it.
+        const document = parsePage(page.html, dom);
         return {
-          content: [{ type: "text", text: JSON.stringify(head, null, 2) }],
+          content: [
+            {
+              type: "text",
+              text: JSON.stringify(
+                inspectAnswer(document, page.finalUrl),
+                null,
+                2,
+              ),
+            },
+          ],
         };
       },
     );
@@ -69,9 +79,19 @@ const handler = createMcpHandler(
       async ({ url }) => {
         const page = await fetchPage(url);
         if (!page.ok) return fetchFailure(page);
-        const { readability } = analyzePage(page.html, page.finalUrl, dom);
+        // Parse the page once. This tool reads only its own answer from it.
+        const document = parsePage(page.html, dom);
         return {
-          content: [{ type: "text", text: JSON.stringify(readability, null, 2) }],
+          content: [
+            {
+              type: "text",
+              text: JSON.stringify(
+                readabilityAnswer(document, page.finalUrl),
+                null,
+                2,
+              ),
+            },
+          ],
         };
       },
     );

@@ -75,7 +75,7 @@ The test "reports empty strings and zero counts when nothing is present" pins th
 
 The only step that is special is reading the page.
 
-The whole file is built to make that easy: it "only reads the document it is handed (never the network), so it can be tested with canned HTML." There is no network call and no waiting. The input is HTML, and the output is a snapshot.
+The whole file is built to make that easy: it "only reads the document it is handed (never the network), so it can be tested with canned HTML." The parsing happens before this file runs, in lib/analyze.ts. There is no network call and no waiting. The input is a parsed document, and the output is a snapshot.
 
 ## Sources
 

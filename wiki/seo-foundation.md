@@ -22,7 +22,7 @@ sources:
 
 `inspect_page` is the tool that answers "what does this page's SEO foundation look like?" The README sums it up: a snapshot of "Title, meta description, canonical URL, Open Graph tags, robots meta, heading outline (H1–H6), and image-alt coverage."
 
-In code, `buildHeadSnapshot` (lib/headSnapshot.ts:60) collects exactly that, one field at a time, from the page's HTML.
+In code, `buildHeadSnapshot` reads a parsed document and collects exactly that, one field at a time.
 
 Each field is one line in that snapshot. Each one answers a different question a search engine asks about your page.
 
@@ -42,7 +42,7 @@ Your meta description is an *influence*, not a guarantee. A good one describes t
 
 ## Canonical — the "real" URL
 
-When the same content appears at several addresses, search engines must pick one to show. Google's guide explains: "Search engines choose a single URL (the canonical URL) to show users, per piece of content." A page declares its preference with a `<link rel="canonical">` tag — "the page's declared 'main' URL," as this repo's CONTEXT.md puts it. If the page says nothing, Google decides for itself. The snapshot reads that tag in `canonicalOf` (lib/headSnapshot.ts:79). It reports the address, or an empty string when the page doesn't declare one.
+When the same content appears at several addresses, search engines must pick one to show. Google's guide explains: "Search engines choose a single URL (the canonical URL) to show users, per piece of content." A page declares its preference with a `<link rel="canonical">` tag — "the page's declared 'main' URL," as this repo's CONTEXT.md puts it. If the page says nothing, Google decides for itself. The snapshot reads that tag in `canonicalOf` (lib/headSnapshot.ts). It reports the address, or an empty string when the page doesn't declare one.
 
 ## Open Graph tags — how the page appears when shared
 

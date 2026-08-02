@@ -6,10 +6,16 @@
  * pipeline works — no network, only a pretend page.
  */
 import { describe, expect, it } from "vitest";
-import { analyzePage } from "./analyze";
+import {
+  analyzePage,
+  inspectAnswer,
+  parsePage,
+  readabilityAnswer,
+} from "./analyze";
+import type { AuditDom } from "./dom";
 import { createNodeDom } from "./nodeDom";
 
-const dom = createNodeDom();
+const realDom = createNodeDom();
 
 const HTML = `<!doctype html>
 <html>
@@ -29,7 +35,7 @@ const HTML = `<!doctype html>
 
 describe("analyzePage", () => {
   it("answers both tools from one page", () => {
-    const result = analyzePage(HTML, "https://widgets.example.com/", dom);
+    const result = analyzePage(HTML, "https://widgets.example.com/", realDom);
 
     expect(result.head.title).toBe("Widgets Ltd");
     expect(result.head.metaDescription).toBe("The finest widgets online.");
@@ -48,5 +54,46 @@ describe("analyzePage", () => {
         sentenceIndex: 0,
       }),
     ]);
+  });
+});
+
+describe("the page's HTML is parsed exactly once", () => {
+  /**
+   * A pretend DOM adapter that counts every parse call. It hands out a real
+   * document, so the answers stay correct — only the count is tracked.
+   */
+  function countingDom(): { dom: AuditDom; calls: () => number } {
+    let calls = 0;
+    const counting: AuditDom = {
+      parse: (markup, type) => {
+        calls += 1;
+        return realDom.parse(markup, type);
+      },
+    };
+    return { dom: counting, calls: () => calls };
+  }
+
+  it("analyzePage parses once and still answers both tools", () => {
+    const { dom, calls } = countingDom();
+    const result = analyzePage(HTML, "https://widgets.example.com/", dom);
+    expect(calls()).toBe(1);
+    expect(result.head.title).toBe("Widgets Ltd");
+    expect(result.readability.findings).toHaveLength(1);
+  });
+
+  it("inspectAnswer reads the one parsed document and parses nothing extra", () => {
+    const { dom, calls } = countingDom();
+    const document = parsePage(HTML, dom);
+    const answer = inspectAnswer(document, "https://widgets.example.com/");
+    expect(calls()).toBe(1);
+    expect(answer.title).toBe("Widgets Ltd");
+  });
+
+  it("readabilityAnswer reads the one parsed document and parses nothing extra", () => {
+    const { dom, calls } = countingDom();
+    const document = parsePage(HTML, dom);
+    const answer = readabilityAnswer(document, "https://widgets.example.com/");
+    expect(calls()).toBe(1);
+    expect(answer.findings).toHaveLength(1);
   });
 });

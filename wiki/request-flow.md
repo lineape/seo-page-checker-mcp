@@ -36,7 +36,7 @@ You ask for a check on a page
 4. lib/fetch.ts fetches the page over the internet
         │
         ▼
-5. lib/analyze.ts reads the fetched HTML with both tools at once
+5. lib/analyze.ts parses the HTML once and builds the one answer asked for
         │
         ▼
 6. The answer goes back to the client, which shows it to you
@@ -64,7 +64,7 @@ Both tools do the exact same first step. From the header of `api/mcp.ts`: "The r
 
 ### 5. Analyzing the HTML (lib/analyze.ts)
 
-After the fetch, the server passes the HTML to `lib/analyze.ts`, whose header calls it "the single place that runs BOTH tools against a page's HTML". One function, `analyzePage`, returns both answers side by side — the head snapshot and the readability findings — so "'feed it a page, get both answers' is a single, testable idea instead of being spread across the server wiring". The server then keeps whichever one the client asked for.
+After the fetch, the server parses the HTML exactly once with `parsePage`. Then it computes only the answer the client asked for — `inspectAnswer` for `inspect_page`, `readabilityAnswer` for `check_readability`. Neither tool ever builds the other tool's answer. The both-answers function `analyzePage` stays for the tests: "a call never parses the page twice and never builds an answer it throws away."
 
 ### 6. The answer goes back
 
@@ -83,7 +83,7 @@ The ordering is deliberate, and it explains the repo layout. Each step is one sm
 ## Sources
 
 - `file:api/mcp.ts` — the server: the two tool definitions, the fetch-then-analyze wiring, the `fetchFailure` helper, the export.
-- `file:lib/analyze.ts` — `analyzePage`, the single place both tools' answers are built.
+- `file:lib/analyze.ts` — the one parse (`parsePage`) and the single-answer builders (`inspectAnswer`, `readabilityAnswer`).
 - `file:lib/fetch.ts` — `fetchPage`, the network step with its friendly failures.
 - `https://github.com/vercel/mcp-handler` (retrieved 2026-08-01) — the package that turns a tool list into a web handler.
 
@@ -97,4 +97,4 @@ The ordering is deliberate, and it explains the repo layout. Each step is one sm
 
 ## Summary
 
-One check follows a fixed order: the client asks what tools exist and calls one tool with a URL. Then `lib/fetch.ts` fetches the page, `lib/analyze.ts` runs both tools, and the chosen answer comes back as readable text. Both tools share every step except the final one, which is why the server stays small. A failed fetch does not stop the conversation. It becomes a normal, readable answer explaining what went wrong, so the conversation keeps going.
+One check follows a fixed order: the client asks what tools exist and calls one tool with a URL. Then `lib/fetch.ts` fetches the page. The server parses the HTML once and builds the answer the client asked for. Both tools share every step except the final one, which is why the server stays small. A failed fetch does not stop the conversation — it becomes a normal, readable answer explaining what went wrong.

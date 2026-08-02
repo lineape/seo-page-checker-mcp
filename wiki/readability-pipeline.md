@@ -23,7 +23,7 @@ sources:
 `check_readability(url)` runs a page's prose through three files in a row, each with exactly one job. The whole pipeline is one expression at the end of `lib/analyze.ts`:
 
 ```ts
-findings: runFinders(proseBlocksOf(html, dom)),
+findings: runFinders(proseBlocksOf(document)),
 ```
 
 which reads as: *collect the prose, then run the finders over it*. The three stages:
