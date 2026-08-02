@@ -6,6 +6,8 @@ type: topic
 sources:
   - url: https://www.typescriptlang.org/
     retrieved: 2026-08-01
+  - url: https://devblogs.microsoft.com/typescript/announcing-typescript-7-0/
+    retrieved: 2026-08-02
   - url: https://nodejs.org/en/about
     retrieved: 2026-08-01
   - url: https://docs.npmjs.com/cli/v10/commands/npm-install
@@ -48,6 +50,16 @@ The `typecheck` script in `package.json` runs `tsc --noEmit`. `tsc` is the TypeS
 
 It reads all the `.ts` files and applies the strict rules from `tsconfig.json`. Then it either stays silent (everything is correct) or prints errors. Nothing about running the server depends on it. It exists only to catch problems, which is why it is cheap to run on every push.
 
+## Which TypeScript version this repo pins
+
+The `package.json` file pins TypeScript to version 6.0.3. The newest TypeScript is 7.0.2. This repo stays on 6.0.3 on purpose.
+
+TypeScript 7.0.2 is a complete rewrite of the compiler in the Go programming language. It does not yet offer the parts of the compiler that Vercel needs. Vercel compiles the function in `api/` itself on deploy. It reads TypeScript through a library inside the compiler.
+
+That library is called the compiler API. TypeScript 7.0.2 removed the compiler API. So a function that must deploy cannot use 7.0.2 yet.
+
+The newest TypeScript that still has the compiler API is 6.0.3. This repo pins that version. When Vercel supports TypeScript 7, this repo can upgrade again.
+
 ## Node.js: the engine that runs the server
 
 **Node.js** is the program that actually executes JavaScript (and therefore TypeScript-compiled code) on a computer, outside a browser. Node's own page describes it as "a free, open-source, cross-platform JavaScript runtime environment that lets developers create servers, web apps, command line tools and scripts." This server is a server, so Node.js is its engine. When Vercel runs the function in `api/`, and when `npm test` runs the tests locally, Node.js runs both.
@@ -84,6 +96,7 @@ There is no fourth script that builds or packages the server. As [[vercel-functi
 ## Sources
 
 - https://www.typescriptlang.org/ (retrieved 2026-08-01) — what TypeScript is and how types catch errors
+- https://devblogs.microsoft.com/typescript/announcing-typescript-7-0/ (retrieved 2026-08-02) — TypeScript 7.0 is the native rewrite and does not ship the compiler API
 - https://nodejs.org/en/about (retrieved 2026-08-01) — what Node.js is and why it suits a server
 - https://docs.npmjs.com/cli/v10/commands/npm-install (retrieved 2026-08-01) — what `npm install` does
 - `file:package.json` (repo, retrieved 2026-08-01) — the scripts and dependency lists quoted above
