@@ -4,6 +4,8 @@ name: the-dom-seam
 description: "Why the checks use an injected parser (lib/dom.ts) instead of calling jsdom directly: one seam, easy to test and swap."
 type: topic
 sources:
+  - url: file:CONTEXT.md
+    retrieved: 2026-08-01
   - url: file:lib/dom.ts
     retrieved: 2026-08-01
   - url: file:lib/nodeDom.ts
@@ -22,7 +24,7 @@ A **seam** is a fixed meeting point between two parts of a program. Each side ag
 
 The idea has one job here: it separates "the checks that ask questions" from "the library that builds the tree." `CONTEXT.md` names it in the shared vocabulary:
 
-> "DOM adapter (the "DOM seam") — the one place that decides which library makes the DOM. The checks never mention jsdom; they only know the seam (`lib/dom.ts`). This is what keeps the checks pure and testable."
+> "DOM adapter (the 'DOM seam') — the one place that decides which library makes the DOM. The checks never mention jsdom; they only know the seam (`lib/dom.ts`). This is what keeps the checks pure and testable."
 
 ## What lib/dom.ts declares
 

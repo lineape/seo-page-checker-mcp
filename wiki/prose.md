@@ -57,7 +57,7 @@ Two rules shape the walk:
 
 1. **The nearest prose container wins.** A `<p>` nested inside a `<blockquote>` reports itself as `blockquote`, not `p`. The code comment explains why: "so quote prose is never graded as a body paragraph." A writer wouldn't rewrite a quotation as their own paragraph. So the tool doesn't either.
 
-2. **A double `<br>` means a new paragraph.** Some pages fake paragraph breaks with two line-break tags in a row. The tool respects what a reader sees: "Two or more `<br>` tags in a row ("double <br>") separate paragraphs — a reader sees separate paragraphs there, so we report separate paragraphs. A single `<br>` is only a line wrap and contributes only a space."
+2. **A double `<br>` means a new paragraph.** Some pages fake paragraph breaks with two line-break tags in a row. The tool respects what a reader sees: "Two or more `<br>` tags in a row ('double <br>') separate paragraphs — a reader sees separate paragraphs there, so we report separate paragraphs. A single `<br>` is only a line wrap and contributes only a space."
 
 The tests in lib/prose.test.ts show these rules in action. A test named "splits one `<p>` into visual paragraphs at a double-`<br>` run" feeds the tool `<p>First visual.<br><br>Second visual.</p>`. It expects two blocks back. Another test named "gives a `<p>` inside a `<blockquote>` the quote's source, not its own" checks the container rule.
 

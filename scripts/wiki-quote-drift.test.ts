@@ -186,10 +186,6 @@ const ALLOWED_EXTERNAL_QUOTES: string[] = [
   "a page like a person; it reads this tree instead.",
   "Splitting text into sentences is done by hand (lib/segmentation.ts) so the answer never changes between systems.",
   "a small program that feeds code a pretend input and checks the output, so we can prove the code works without touching the internet.",
-  // A quote of CONTEXT.md whose nested double quotes split the quote into
-  // fragments; this fragment comes from CONTEXT.md, which the page does not
-  // declare as a source.
-  "DOM adapter (the",
   // Quotes AGENTS.md, the agent guide.
   "Stateless Streamable HTTP, no auth, no sessions, no SSE.",
   "it reads pages through the injected DOM seam (lib/dom.ts + lib/nodeDom.ts), never the network directly.",

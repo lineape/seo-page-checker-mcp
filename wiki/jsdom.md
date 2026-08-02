@@ -34,7 +34,7 @@ In other words, the tree structure from [[html-and-dom]] is not already there. T
 
 "Pure JavaScript" means jsdom is only code — it does not need a separate browser program installed. It reads an HTML string and builds a DOM document in the computer's memory. The repo file `lib/nodeDom.ts` says exactly that:
 
-> "The real "browser" for our server: a library called jsdom that can read HTML and build a DOM document in memory, with no window on screen."
+> "The real 'browser' for our server: a library called jsdom that can read HTML and build a DOM document in memory, with no window on screen."
 
 The "window" never appears — jsdom builds the structure and holds it in memory, where the checks can read it.
 
