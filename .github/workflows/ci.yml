@@ -1,0 +1,40 @@
+# WHAT THIS FILE IS
+# -----------------
+# The "CI" for this repo: a set of checks that GitHub runs automatically every
+# time code is pushed. Whenever a change is pushed, GitHub makes a fresh copy
+# of the repo, installs the dependencies, and runs two commands:
+#
+#   1. npm run typecheck  — the type checker (a safety net for mistakes)
+#   2. npm test           — the unit tests
+#
+# If either fails, the push is flagged on GitHub. This is how we know the code
+# still works before anyone (or anything) depends on it. There is no "build"
+# step here on purpose: Vercel compiles the single function in api/ itself
+# when it deploys, so there is nothing for CI to build.
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Type check
+        run: npm run typecheck
+
+      - name: Run the tests
+        run: npm test

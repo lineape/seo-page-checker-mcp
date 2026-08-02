@@ -1,0 +1,23 @@
+{
+  "name": "seo-page-checker-mcp",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vercel dev",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "docs:check": "vitest run scripts/docs-audit.test.ts"
+  },
+  "dependencies": {
+    "jsdom": "^30.0.1",
+    "mcp-handler": "^2.1.0",
+    "zod": "^4.4.3"
+  },
+  "devDependencies": {
+    "@types/jsdom": "^28.0.3",
+    "@types/node": "^26.1.2",
+    "typescript": "^5.9.3",
+    "vitest": "^4.1.10"
+  }
+}
