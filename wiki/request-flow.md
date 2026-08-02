@@ -52,7 +52,7 @@ When Claude Code connects to this server and you ask about a page, it first asks
 
 ### 2. The entry point: api/mcp.ts
 
-`api/mcp.ts` is the entire MCP server — "The whole MCP server, in one file. This is what a tool like Claude Code talks to when you give it the server's URL." It publishes the tool list and answers requests to run tools. It is also a Vercel Function, which gives it an address on the internet (more on that in [[api-endpoint]]).
+`api/mcp.ts` is the entire MCP server — "The entire MCP server, in one file. This is what a tool like Claude Code talks to when you give it the server's URL." It publishes the tool list and answers requests to run tools. It is also a Vercel Function, which gives it an address on the internet (more on that in [[api-endpoint]]).
 
 ### 3. The tool is called
 
@@ -64,7 +64,7 @@ Both tools do the exact same first step. From the header of `api/mcp.ts`: "The r
 
 ### 5. Analyzing the HTML (lib/analyze.ts)
 
-After the fetch, the server passes the HTML to `lib/analyze.ts`, whose header calls it "the single place that runs BOTH tools against a page's HTML". One function, `analyzePage`, returns both answers side by side — the head snapshot and the readability findings — "so 'feed it a page, get both answers' is a single, testable idea instead of being spread across the server wiring". The server then keeps whichever one the client asked for.
+After the fetch, the server passes the HTML to `lib/analyze.ts`, whose header calls it "the single place that runs BOTH tools against a page's HTML". One function, `analyzePage`, returns both answers side by side — the head snapshot and the readability findings — so "'feed it a page, get both answers' is a single, testable idea instead of being spread across the server wiring". The server then keeps whichever one the client asked for.
 
 ### 6. The answer goes back
 

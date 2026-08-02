@@ -32,7 +32,7 @@ Each test file sits next to the file it tests, and its name says so. The README 
 
 ## The pretend-page trick: canned HTML
 
-The analysis code never sees the real internet. Instead, tests build small pages of HTML by hand — "canned HTML" — and feed them straight into the pure functions. `lib/analyze.test.ts` calls itself "The end-to-end test: feed one page of HTML into analyzePage and check that BOTH tools answer correctly from it. This is the test that proves the whole pipeline holds together — no network, just a pretend page."
+The analysis code never sees the real internet. Instead, tests build small pages of HTML by hand — "canned HTML" — and feed them straight into the pure functions. `lib/analyze.test.ts` calls itself "The end-to-end test: feed one page of HTML into analyzePage and check that BOTH tools answer correctly from it. This is the test that proves the whole pipeline works — no network, only a pretend page."
 
 The pretend page is a string of HTML in the test file, like this one from `lib/analyze.test.ts`:
 
@@ -60,7 +60,7 @@ An `ENOTFOUND` becomes `network_error`. The test for non-http(s) URLs even asser
 
 Most tests call a single function. One is different, and it is the most important. `api/mcp.test.ts` is "The 'does the whole server answer?' test. Instead of hitting the real internet or deploying, it imports the actual server from api/mcp.ts and talks to it directly, the same way an MCP client would: send a request in, read the answer out."
 
-The README underlines why this one matters: "`api/mcp.test.ts` talks to the *actual server file* the way a real client would, with the internet swapped for a pretend page. It is how we know the whole thing answers before it is ever deployed." It sends the two real MCP messages — `tools/list` and `tools/call`. It checks the real answers come back. The tool list advertises exactly `["inspect_page", "check_readability"]`. `inspect_page` on a pretend page returns a snapshot whose title is "Pretend Ltd". A broken fetch returns `status: "fetch_failed"` with `reason: "network_error"` as a normal result, not an error.
+The README underlines why this one matters: "`api/mcp.test.ts` talks to the *actual server file*, the way a real client would. It swaps the internet for a pretend page. It is how we know the whole thing answers before it is ever deployed." It sends the two real MCP messages — `tools/list` and `tools/call`. It checks the real answers come back. The tool list advertises exactly `["inspect_page", "check_readability"]`. `inspect_page` on a pretend page returns a snapshot whose title is "Pretend Ltd". A broken fetch returns `status: "fetch_failed"` with `reason: "network_error"` as a normal result, not an error.
 
 The server answers in a streaming format. The test's own header explains how it copes: "The server answers in a format called Server-Sent Events — a stream of lines, each 'data: ...' line carrying one message. The tiny helper at the bottom of this file turns that stream back into plain JSON so the tests can read it like normal objects." (That streaming format is the [[streamable-http]] transport.)
 
@@ -73,7 +73,7 @@ npm test        # runs vitest (the test runner)
 npm run typecheck   # the type check
 ```
 
-Vitest is the test framework — its own site calls it a "Next Generation Testing Framework", "A Vite-native testing framework. It's fast!", and it is free and open source. The README explains the routine: "`npm test` runs them all; `npm run typecheck` runs the type checker. GitHub runs both on every push." That last part is the CI gate ([[git-import-and-ci]]). The GitHub Actions workflow runs typecheck and test every time code is pushed. That is why "a broken change never reaches the live server". There is no separate build step to worry about — the README notes "Vercel compiles the one function itself when it deploys, so the tests and type check are all CI needs."
+Vitest is the test framework — its own site calls it a "Next Generation Testing Framework", "A Vite-native testing framework. It's fast!", and it is free and open source. The README explains the routine: "`npm test` runs them all, and `npm run typecheck` runs the type checker." "GitHub runs both on every push." That last part is the CI gate ([[git-import-and-ci]]). The GitHub Actions workflow runs typecheck and test every time code is pushed. That is why "a broken change never reaches the live server". There is no separate build step to worry about — the README notes "Vercel compiles the one function itself when it deploys, so the tests and type check are all CI needs."
 
 ## Sources
 

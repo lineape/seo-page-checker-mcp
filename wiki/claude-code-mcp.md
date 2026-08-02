@@ -18,7 +18,7 @@ sources:
 
 ## What Claude Code is
 
-**Claude Code** is a coding assistant that runs on your computer and talks to you in a terminal. What matters for this wiki is not what code it writes. What matters is what it lets you do: connect to an MCP server and use its tools. The README describes the arrangement plainly: "MCP ('Model Context Protocol') is a standard way for an AI assistant to use tools. A 'server' like this one publishes tools and answers requests to run them. Claude Code connects to this server's URL, sees two tools, and can run either one on any web page you ask about."
+**Claude Code** is a coding assistant that runs on your computer and talks to you in a terminal. What matters for this wiki is not what code it writes. What matters is what it lets you do: connect to an MCP server and use its tools. The README describes the arrangement plainly: "MCP ('Model Context Protocol') is a standard way for an AI assistant to use tools. A 'server' like this one publishes tools and answers requests to run them. Claude Code connects to this server's URL and sees two tools. It can run either one on any web page you ask about."
 
 So Claude Code plays the role of the **client** from the [[mcp]] page. It is the assistant that asks the server for its tool list. Then it asks the server to run a tool. You, in the middle, simply ask for a check in ordinary language.
 
