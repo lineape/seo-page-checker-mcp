@@ -51,6 +51,7 @@ const DOC_FILES = [
   "CONTEXT.md",
   "AGENTS.md",
   "docs/standards.md",
+  "docs/managing-agents.md",
   ...readdirSync("wiki")
     .filter((f) => f.endsWith(".md"))
     .map((f) => join("wiki", f)),
