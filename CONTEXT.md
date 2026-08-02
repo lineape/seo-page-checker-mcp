@@ -114,6 +114,10 @@ is used somewhere else, this file wins.
   structured result** (`{ status: "fetch_failed", reason, detail? }`), never
   an error that ends the conversation.
 
+- **page_too_large** — a fetch failure reason. The page was bigger than
+  5 MB (megabytes). The server stops the download and reports this reason
+  instead of loading the whole page into memory.
+
 - **Timeout** — giving up after waiting too long (10 seconds here) so a slow
   page never hangs the server.
 

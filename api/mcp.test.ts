@@ -13,6 +13,7 @@
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
 import server from "./mcp";
+import { MAX_PAGE_BYTES } from "../lib/fetch";
 
 /** Send one MCP request to the server and return every message it answers. */
 async function mcpCall(method: string, params?: unknown): Promise<any[]> {
@@ -46,6 +47,8 @@ describe("the MCP server (api/mcp.ts)", () => {
 
   it("answers inspect_page from a pretend page", async () => {
     // Swap the real internet for a pretend page, so this test never goes online.
+    const html =
+      "<html><head><title>Pretend Ltd</title></head><body><p>Hello.</p></body></html>";
     vi.stubGlobal(
       "fetch",
       vi.fn(async () => ({
@@ -53,8 +56,12 @@ describe("the MCP server (api/mcp.ts)", () => {
         status: 200,
         url: "https://example.com/",
         headers: new Headers({ "content-type": "text/html" }),
-        text: async () =>
-          "<html><head><title>Pretend Ltd</title></head><body><p>Hello.</p></body></html>",
+        body: new ReadableStream<Uint8Array>({
+          start(controller) {
+            controller.enqueue(new TextEncoder().encode(html));
+            controller.close();
+          },
+        }),
       })),
     );
 
@@ -76,5 +83,35 @@ describe("the MCP server (api/mcp.ts)", () => {
     const result = JSON.parse(message.result.content[0].text);
     expect(result.status).toBe("fetch_failed");
     expect(result.reason).toBe("network_error");
+  });
+
+  it("answers a too-large page with the friendly page_too_large reason", async () => {
+    // The pretend page declares a size over the cap in its content-length.
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => ({
+        ok: true,
+        status: 200,
+        url: "https://example.com/huge",
+        headers: new Headers({
+          "content-type": "text/html",
+          "content-length": String(MAX_PAGE_BYTES + 1),
+        }),
+        body: new ReadableStream<Uint8Array>({
+          start(controller) {
+            controller.enqueue(new TextEncoder().encode("<html></html>"));
+            controller.close();
+          },
+        }),
+      })),
+    );
+
+    const [message] = await mcpCall("tools/call", {
+      name: "inspect_page",
+      arguments: { url: "https://example.com/huge" },
+    });
+    const result = JSON.parse(message.result.content[0].text);
+    expect(result.status).toBe("fetch_failed");
+    expect(result.reason).toBe("page_too_large");
   });
 });
