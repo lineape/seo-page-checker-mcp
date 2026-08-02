@@ -30,6 +30,7 @@ A URL that someone pastes in can make the server wait forever, or point to a wro
 - **A 10-second timeout.** `const TIMEOUT_MS = 10_000;` with the comment "If the page keeps us waiting too long, abort the request." A slow page should never hang the whole server.
 - **Who we say we are.** The server tells sites who it is with a user-agent. A user-agent is a text line that names the program making the request. The comment in the code says "Who we say we are when we ask a website for its page." So a site can see that a script is visiting, and not a browser.
 - **HTML only.** The request says `accept: "text/html,application/xhtml+xml"`, and the answer is checked against `HTML_CONTENT_TYPES` — "Content types that mean 'this is a web page'." A PDF or an image is not a page this server can analyze.
+- **A 5 MB cap.** A page is limited to 5 MB (megabytes). A bigger page fails with `page_too_large` instead of loading fully.
 - **Redirects followed.** The code asks for `redirect: "follow"` with the comment "Follow redirects automatically; response.url is then the final URL." So when a page is actually at a different address, the report shows the final address.
 
 ## The friendly failure shape
@@ -52,6 +53,7 @@ The code lists every reason it can report, each with a one-line plain-English co
 - `timeout` — "the page took too long"
 - `non_html_content_type` — "it answered, but with something other than a web page"
 - `http_error` — "it answered with an error status (404, 500, ...)"
+- `page_too_large` — "the page was bigger than 5 MB"
 - `network_error` — "we could not reach it at all"
 
 The tests prove each reason is used correctly. A PDF answer becomes `non_html_content_type`. A 404 becomes `http_error` with `detail: "404"`. An aborted request becomes `timeout`. An `ENOTFOUND` becomes `network_error` with the underlying message.
@@ -68,6 +70,14 @@ There is a larger security topic around the simple guardrails here. SSRF is "a c
 
 The full SSRF topic is beyond this wiki's scope. The point to remember is that the simple guardrails are a *choice* that is only safe on a protected platform.
 
+## The size cap
+
+Pages have a size limit. The code sets `MAX_PAGE_BYTES = 5 * 1024 * 1024`, which is 5 MB (megabytes). A page bigger than that is too large to analyze. The server stops early and answers with `page_too_large`.
+
+The check happens in two places. First, a page can tell its own size up front. That size lives in a header called `content-length`. If the declared size is over the cap, the server refuses before any part of the page is downloaded.
+
+Second, a page may not say its size. The server reads the page in small chunks. It counts the bytes of every chunk. As soon as the total passes the cap, the server stops reading and answers `page_too_large`. This way a huge page never fills up the server's memory.
+
 ## Sources
 
 - `file:lib/fetch.ts` — `fetchPage`, the guardrails, the failure reasons, the friendly-failure type.
@@ -83,5 +93,7 @@ The full SSRF topic is beyond this wiki's scope. The point to remember is that t
 ## Summary
 
 `lib/fetch.ts` is the server's only contact with the internet. It is polite and cautious: only real http(s) URLs, a 10-second timeout, clear user-agent, HTML only, redirects followed. When a page cannot be fetched, it returns a friendly structured reason. That reason is a malformed URL, unsupported scheme, timeout, not HTML, error status, or unreachable — never a crash.
+
+A page over 5 MB gets the `page_too_large` reason. The download stops before the whole page loads.
 
 Failures are answers, because "the page blocked us" is useful information that keeps the conversation going. The simple guardrails are only safe because Vercel already protects the server from the deeper SSRF attack class.
