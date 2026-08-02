@@ -66,9 +66,9 @@ This is a deliberate design decision, not an accident. The header explains the r
 
 ## A note on the full SSRF topic
 
-There is a larger security topic around the simple guardrails here. SSRF is "a class of attack where a server is tricked into fetching addresses on a private network" (from `CONTEXT.md`). This server needs only the simple checks above. `CONTEXT.md` explains why: "Vercel protects this server from it, so the code keeps only a scheme check and a timeout. A server on your own infrastructure would need stricter checks."
+There is a larger security topic around the simple guardrails here. SSRF is "a class of attack where a server is tricked into fetching addresses on a private network" (from `CONTEXT.md`). This server needs only the simple checks above. `CONTEXT.md` explains why: "This server relies on Vercel to protect it from that attack; we have not verified that protection ourselves. The code keeps only a scheme check and a timeout. A server on your own infrastructure would need stricter checks."
 
-The full SSRF topic is beyond this wiki's scope. The point to remember is that the simple guardrails are a *choice* that is only safe on a protected platform.
+The full SSRF topic is beyond this wiki's scope. The point to remember is that the simple guardrails are a *choice*. They are safe only because the platform protects the server. We trust that protection without having verified it.
 
 ## The size cap
 
@@ -96,4 +96,4 @@ Second, a page may not say its size. The server reads the page in small chunks. 
 
 A page over 5 MB gets the `page_too_large` reason. The download stops before the whole page loads.
 
-Failures are answers, because "the page blocked us" is useful information that keeps the conversation going. The simple guardrails are only safe because Vercel already protects the server from the deeper SSRF attack class.
+Failures are answers, because "the page blocked us" is useful information that keeps the conversation going. The simple guardrails are safe only if the platform really protects the server from the deeper SSRF attack class. We trust that protection; we have not verified it ourselves.

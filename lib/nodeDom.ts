@@ -9,7 +9,7 @@
 import { JSDOM } from "jsdom";
 import type { AuditDom } from "./dom";
 
-/** One jsdom window's parser, dressed up as our AuditDom. */
+/** One jsdom window's parser, wrapped to look like our AuditDom. */
 export function createNodeDom(): AuditDom {
   const { window } = new JSDOM("");
   return {

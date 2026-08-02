@@ -85,7 +85,7 @@ The `<meta name="robots">` value — what the page tells search engines about in
 
 Two files share the reading work.
 
-`lib/head.ts` has the two small helpers every tool uses: `titleOf` and `metaContentOf`. Its header explains why they are shared: "Both tools reach for the same two helpers here, so if one reading ever drifts, it drifts for every tool at once."
+`lib/head.ts` has the two small helpers every tool uses: `titleOf` and `metaContentOf`. Its header explains why they are shared: "Both tools use the same two helpers here, so if one reading ever drifts, it drifts for every tool at once."
 
 `lib/headSnapshot.ts` assembles the full answer.
 

@@ -50,6 +50,11 @@ is used somewhere else, this file wins.
   makes the DOM. The checks never mention jsdom; they only know the seam
   (`lib/dom.ts`). This is what keeps the checks pure and testable.
 
+- **Parse once** — "parse" means turning a string of HTML into a DOM tree,
+  so code can read the page's structure. This server parses a page exactly
+  once per request. Every answer reads the same parsed document, so the page
+  is never parsed twice.
+
 - **Head** — the top section of a page, invisible to readers but read by
   search engines: the `<title>` and the `<meta>` tags.
 
@@ -71,8 +76,8 @@ is used somewhere else, this file wins.
   titles and their importance.
 
 - **Image alt** — the `alt` attribute on an `<img>`: the text describing the
-  image, shown when the image cannot be and read by search engines. An image
-  without `alt` is **missing alt**.
+  image. It shows when the image cannot be displayed. Search engines read it
+  too. An image without `alt` is **missing alt**.
 
 ## The parts the readability check reads
 
@@ -133,8 +138,9 @@ is used somewhere else, this file wins.
   page never hangs the server.
 
 - **SSRF** — a class of attack where a server is tricked into fetching
-  addresses on a private network. Vercel protects this server from it, so the
-  code keeps only a scheme check and a timeout. A server on your own
+  addresses on a private network. This server relies on Vercel to protect it
+  from that attack; we have not verified that protection ourselves. The code
+  keeps only a scheme check and a timeout. A server on your own
   infrastructure would need stricter checks.
 
 ## The project parts

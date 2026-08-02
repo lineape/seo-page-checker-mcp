@@ -121,11 +121,11 @@ Nonsense values quietly fall back. A negative or fractional limit is clamped to 
 
 Each finding reports the limit it was measured against. When a caller sets `maxWords` to 1, every sentence finding says `limit: 1`. The caller always sees which rule fired.
 
-## Why segmentation is hand-rolled
+## Why segmentation is written by hand
 
 The most deliberate choice in the pipeline is how sentences are split. `lib/segmentation.ts` explains it in its header:
 
-> "This is hand-rolled and deterministic on purpose. We never use the browser's built-in 'Intl.Segmenter' sentence splitter because its answer can change between systems and versions — and our readability scores would change with it. Hand-rolled means the same input always gives the same output, everywhere."
+> "This is written by hand and deterministic on purpose. We never use the browser's built-in 'Intl.Segmenter' sentence splitter because its answer can change between systems and versions — and our readability scores would change with it. Written by hand means the same input always gives the same output, everywhere."
 
 For a teaching tool whose whole promise is a stable answer, that matters. Two people running the check on different systems should get the *same* findings, down to the last sentence boundary. `CONTEXT.md` fixes the same rule in the shared vocabulary: "Splitting text into sentences is done by hand (`lib/segmentation.ts`) so the answer never changes between systems."
 
@@ -146,6 +146,6 @@ For a teaching tool whose whole promise is a stable answer, that matters. Two pe
 
 A readability check runs a page's prose through three files: `lib/prose.ts`, `lib/segmentation.ts`, and `lib/finders.ts`. The first collects the real writing: `<p>`, `<li>`, `<blockquote>` — tables, captions, code, and menus are excluded. The second splits it into sentences, without wrongly splitting at "Dr." or "e.g.". And the third flags every sentence over 20 words and every `<p>` paragraph over 5 sentences.
 
-Every finding is located, quoted, and measured so the reader can fix the text itself. The thresholds are defaults, not laws — they are built to be overridden. The client can set its own limits with the optional `maxWords` and `maxSentences` inputs. The sentence splitter is hand-rolled, so the same page always gives the same answer on every system.
+Every finding is located, quoted, and measured so the reader can fix the text itself. The thresholds are defaults, not laws — they are built to be overridden. The client can set its own limits with the optional `maxWords` and `maxSentences` inputs. The sentence splitter is written by hand, so the same page always gives the same answer on every system.
 
 The answer also says how many prose blocks were checked. An empty findings list never looks like a clean report by accident.

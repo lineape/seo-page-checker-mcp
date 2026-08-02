@@ -2,7 +2,7 @@
  * WHAT THIS FILE IS
  * -----------------
  * Small helpers for reading the <head> section of a page: its <title> and its
- * <meta> tags. Both tools reach for the same two helpers here, so if one
+ * <meta> tags. Both tools use the same two helpers here, so if one
  * reading ever drifts, it drifts for every tool at once.
  *
  * These are "pure" functions: they only touch the document they are given,

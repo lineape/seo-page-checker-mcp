@@ -9,10 +9,11 @@
  * not a web page", "it took too long" are normal situations on the internet,
  * and the tools answer them with a readable result instead of crashing.
  *
- * A note for the curious: a production server on your own infrastructure would
- * need stricter checks here (for example, making sure the URL does not point
- * at private company networks). Vercel already protects this server from
- * those tricks, so the simple checks below are enough.
+ * A note for the curious: this server runs on Vercel. We rely on Vercel to
+ * protect it from SSRF-style tricks (for example, making sure the URL does
+ * not point at private company networks). We have not verified that
+ * protection ourselves. A server on your own infrastructure would need
+ * stricter checks here.
  */
 
 /** The kinds of problem fetchPage can report. */

@@ -48,10 +48,10 @@ helps that one file do its job (`lib/`) or proves it works (the tests).
 4. **`lib/headSnapshot.ts`** — the `inspect_page` answer, built up from small helpers.
 
 5. **`lib/prose.ts`** — what counts as prose (and what does not), and how a page is split into paragraphs.
-6. **`lib/segmentation.ts`** — how a paragraph is split into sentences without stumbling on "Dr." or "e.g."
+6. **`lib/segmentation.ts`** — how a paragraph is split into sentences without being confused by "Dr." or "e.g."
 
 7. **`lib/finders.ts`** — the two readability checks themselves, and their limits.
-8. **`lib/head.ts`**, **`lib/dom.ts`**, **`lib/nodeDom.ts`** — the tiny helpers everything above leans on.
+8. **`lib/head.ts`**, **`lib/dom.ts`**, **`lib/nodeDom.ts`** — the tiny helpers everything above relies on.
 
 Each file's header explains why the file exists before any code runs.
 

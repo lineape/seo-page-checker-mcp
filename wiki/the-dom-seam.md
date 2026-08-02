@@ -46,9 +46,9 @@ An `AuditDom` is anything that can take an HTML string and give back a DOM docum
 
 `lib/nodeDom.ts` is the real implementation. Its header introduces it:
 
-> "The real "browser" for our server: a library called jsdom that can read HTML and build a DOM document in memory, with no window on screen."
+> "The real 'browser' for our server: a library called jsdom that can read HTML and build a DOM document in memory, with no window on screen."
 
-It defines a function `createNodeDom()` that returns an `AuditDom`. The function is described in one comment line. It says: "One jsdom window's parser, dressed up as our AuditDom." Then it builds a jsdom window once, and answers every `parse` call through that window's `DOMParser`:
+It defines a function `createNodeDom()` that returns an `AuditDom`. The function is described in one comment line. It says: "One jsdom window's parser, wrapped to look like our AuditDom." Then it builds a jsdom window once, and answers every `parse` call through that window's `DOMParser`:
 
 ```ts
 export function createNodeDom(): AuditDom {
