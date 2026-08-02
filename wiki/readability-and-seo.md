@@ -6,6 +6,8 @@ type: topic
 sources:
   - url: https://developers.google.com/search/docs/fundamentals/creating-helpful-content
     retrieved: 2026-08-01
+  - url: file:lib/analyze.ts
+    retrieved: 2026-08-02
   - url: file:lib/finders.ts
     retrieved: 2026-08-01
   - url: file:README.md
@@ -54,6 +56,16 @@ Each finding locates the problem. It names the paragraph, the sentence inside it
 
 So the tool's answer is a list you can act on: this sentence here, 28 words, limit 20. Fix it or leave it — you decide, not the tool.
 
+## The answer also says how much it checked
+
+The answer lists the findings. It also reports `paragraphsScanned` — how many prose blocks the check actually read.
+
+The count exists because an empty findings list is ambiguous. It can mean the page was checked and found clean. It can also mean there was no prose to check.
+
+A page that renders everything with JavaScript is the real example. The server fetches HTML with no prose in it. The findings are empty, but the page was not checked. Zero scanned says so.
+
+A non-zero count with an empty list means the page was checked and found clean.
+
 ## The honest caveat
 
 Readability is about readers first, rankings second. Google's own framing: "SEO can be a helpful activity when it is applied to people-first content, rather than search engine-first content."
@@ -81,3 +93,5 @@ A clean readability report means the writing is easy to read. It is not a promis
 The readability tool flags every sentence over 20 words and every paragraph over 5 sentences, locating and measuring each one. The reason is readers: hard-to-read text loses people. Google's systems "are designed to prioritize helpful, reliable information that's created to benefit people."
 
 There is no word-count rule — Google says so explicitly. So the connection to rankings is indirect and unguaranteed. Treat the findings as a readability checklist for people, not a score search engines will reward.
+
+The answer also says how much prose it read. A page with no prose is never mistaken for a clean page.

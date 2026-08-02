@@ -23,7 +23,7 @@ import { runFinders } from "./finders";
 /** The two answers, side by side. */
 export interface AnalyzePageResult {
   head: InspectPageSnapshot;
-  readability: { url: string; findings: Finding[] };
+  readability: { url: string; paragraphsScanned: number; findings: Finding[] };
 }
 
 /**
@@ -49,14 +49,24 @@ export function inspectAnswer(
 /**
  * The check_readability answer. It reads a document the caller already parsed
  * and builds only this one answer — the readability findings.
+ *
+ * The answer also says how many prose blocks were actually checked
+ * (paragraphsScanned). This matters because an empty findings list has two
+ * meanings. It can mean "checked and clean". It can also mean "there was no
+ * prose to check" — a page rendered entirely by JavaScript, for example. The
+ * count tells those two cases apart: zero means nothing was checked.
  */
 export function readabilityAnswer(
   document: Document,
   finalUrl: string,
-): { url: string; findings: Finding[] } {
+): { url: string; paragraphsScanned: number; findings: Finding[] } {
+  // Collect the prose blocks once, then use that same list for the count and
+  // for the findings. They always agree because they read the same blocks.
+  const blocks = proseBlocksOf(document);
   return {
     url: finalUrl,
-    findings: runFinders(proseBlocksOf(document)),
+    paragraphsScanned: blocks.length,
+    findings: runFinders(blocks),
   };
 }
 

@@ -73,6 +73,35 @@ describe("the MCP server (api/mcp.ts)", () => {
     expect(snapshot.title).toBe("Pretend Ltd");
   });
 
+  it("answers check_readability with how many paragraphs were scanned", async () => {
+    // Swap the real internet for a pretend page, so this test never goes online.
+    const html =
+      "<html><head><title>Pretend Ltd</title></head><body><p>Hello.</p><p>Goodbye.</p></body></html>";
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => ({
+        ok: true,
+        status: 200,
+        url: "https://example.com/",
+        headers: new Headers({ "content-type": "text/html" }),
+        body: new ReadableStream<Uint8Array>({
+          start(controller) {
+            controller.enqueue(new TextEncoder().encode(html));
+            controller.close();
+          },
+        }),
+      })),
+    );
+
+    const [message] = await mcpCall("tools/call", {
+      name: "check_readability",
+      arguments: { url: "https://example.com/" },
+    });
+    const answer = JSON.parse(message.result.content[0].text);
+    expect(answer.paragraphsScanned).toBe(2);
+    expect(answer.findings).toEqual([]);
+  });
+
   it("answers a failed fetch with a friendly result, not an error", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => Promise.reject(new Error("down"))));
 

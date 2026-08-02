@@ -47,6 +47,7 @@ describe("analyzePage", () => {
     });
 
     expect(result.readability.url).toBe("https://widgets.example.com/");
+    expect(result.readability.paragraphsScanned).toBe(2);
     expect(result.readability.findings).toEqual([
       expect.objectContaining({
         finder: "sentence_length",
@@ -54,6 +55,19 @@ describe("analyzePage", () => {
         sentenceIndex: 0,
       }),
     ]);
+  });
+  it("answers a page with no prose as zero scanned and empty findings", () => {
+    // A page with only a heading has no prose blocks. The readability answer
+    // must say zero were scanned, so it is never confused with a clean report.
+    const result = analyzePage(
+      "<html><head><title>Blank</title></head><body><h1>Only a heading</h1></body></html>",
+      "https://widgets.example.com/",
+      realDom,
+    );
+
+    expect(result.readability.url).toBe("https://widgets.example.com/");
+    expect(result.readability.paragraphsScanned).toBe(0);
+    expect(result.readability.findings).toEqual([]);
   });
 });
 

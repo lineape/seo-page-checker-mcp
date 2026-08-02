@@ -100,6 +100,10 @@ is used somewhere else, this file wins.
 - **Finding** — one located problem: which paragraph, which sentence, the
   offending text, the measured value, and the limit it exceeded.
 
+- **paragraphsScanned** — how many prose blocks the check actually read. A
+  page with no prose answers zero. An empty findings list can mean "checked
+  and clean" or "nothing to check". The count keeps those two cases apart.
+
 ## The internet parts
 
 - **Fetch** — the act of asking the internet for a page, and the built-in
