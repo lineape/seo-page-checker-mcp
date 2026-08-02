@@ -102,6 +102,60 @@ describe("the MCP server (api/mcp.ts)", () => {
     expect(answer.findings).toEqual([]);
   });
 
+  it("check_readability honors a client's own limits", async () => {
+    // A pretend page with two short sentences. The defaults flag nothing here.
+    // Passing tiny limits proves the client's inputs reached the finders:
+    // every sentence and the paragraph itself get flagged.
+    const html =
+      "<html><head><title>Pretend Ltd</title></head><body><p>Hello there. Goodbye now.</p></body></html>";
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => ({
+        ok: true,
+        status: 200,
+        url: "https://example.com/",
+        headers: new Headers({ "content-type": "text/html" }),
+        body: new ReadableStream<Uint8Array>({
+          start(controller) {
+            controller.enqueue(new TextEncoder().encode(html));
+            controller.close();
+          },
+        }),
+      })),
+    );
+
+    const [message] = await mcpCall("tools/call", {
+      name: "check_readability",
+      arguments: {
+        url: "https://example.com/",
+        maxWords: 1,
+        maxSentences: 1,
+      },
+    });
+    const answer = JSON.parse(message.result.content[0].text);
+    expect(answer.paragraphsScanned).toBe(1);
+    // Both two-word sentences exceed maxWords 1, and the two-sentence
+    // paragraph exceeds maxSentences 1.
+    expect(answer.findings).toHaveLength(3);
+    const sentenceFindings = answer.findings.filter(
+      (finding: { finder: string }) => finding.finder === "sentence_length",
+    );
+    expect(sentenceFindings).toHaveLength(2);
+    for (const finding of sentenceFindings) {
+      expect(finding.measured).toBe(2);
+      expect(finding.limit).toBe(1);
+    }
+    expect(answer.findings).toContainEqual(
+      expect.objectContaining({
+        finder: "sentences_per_paragraph",
+        paragraphIndex: 0,
+        sentenceIndex: null,
+        measured: 2,
+        limit: 1,
+      }),
+    );
+  });
+
   it("answers a failed fetch with a friendly result, not an error", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => Promise.reject(new Error("down"))));
 

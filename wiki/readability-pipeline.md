@@ -4,6 +4,8 @@ name: readability-pipeline
 description: "lib/prose.ts → lib/segmentation.ts → lib/finders.ts: how a page's prose becomes readability findings."
 type: topic
 sources:
+  - url: file:api/mcp.ts
+    retrieved: 2026-08-02
   - url: file:lib/analyze.ts
     retrieved: 2026-08-02
   - url: file:lib/prose.ts
@@ -29,11 +31,11 @@ const blocks = proseBlocksOf(document);
 return {
   url: finalUrl,
   paragraphsScanned: blocks.length,
-  findings: runFinders(blocks),
+  findings: runFinders(blocks, config),
 };
 ```
 
-which reads as: *collect the prose, count the blocks, then run the finders over the same list*. The three stages:
+which reads as: *collect the prose, count the blocks, then run the finders over the same list*. The optional `config` carries the caller's own limits. Omit it to use the defaults. The three stages:
 
 1. **Collect prose** — `lib/prose.ts` walks the page and returns every block of actual writing.
 
@@ -109,6 +111,16 @@ The important caveat comes from the code. "Both thresholds come with sensible de
 
 `resolveFinderConfig` does this: "fill any gaps in a caller's settings with the defaults, and clamp every threshold to a positive whole number. Missing or nonsense values fall back to the default." The tests prove both. With no config, `runFinders(blocks)` flags nothing on a short page. With `{ sentence_length: { maxWords: 1 } }`, it flags everything.
 
+### How a caller sets its own limits
+
+The caller can now set its own limits. `check_readability` accepts two optional inputs: `maxWords` and `maxSentences`. Their descriptions are written in the client's vocabulary. `maxWords` is described as "The longest sentence you accept, measured in words. A longer sentence is flagged. Leave it out to use the default of 20." `maxSentences` is described as "The most sentences you accept in one paragraph. A paragraph with more sentences is flagged. Leave it out to use the default of 5."
+
+The flow is short. The handler passes `maxWords` and `maxSentences` to `readabilityAnswer`. It forwards them to `runFinders`. `resolveFinderConfig` does the clamping and the defaults, so nothing is re-implemented.
+
+Nonsense values quietly fall back. A negative or fractional limit is clamped to a positive whole number. A missing limit uses the default. The caller never needs to validate its own input.
+
+Each finding reports the limit it was measured against. When a caller sets `maxWords` to 1, every sentence finding says `limit: 1`. The caller always sees which rule fired.
+
 ## Why segmentation is hand-rolled
 
 The most deliberate choice in the pipeline is how sentences are split. `lib/segmentation.ts` explains it in its header:
@@ -134,6 +146,6 @@ For a teaching tool whose whole promise is a stable answer, that matters. Two pe
 
 A readability check runs a page's prose through three files: `lib/prose.ts`, `lib/segmentation.ts`, and `lib/finders.ts`. The first collects the real writing: `<p>`, `<li>`, `<blockquote>` — tables, captions, code, and menus are excluded. The second splits it into sentences, without wrongly splitting at "Dr." or "e.g.". And the third flags every sentence over 20 words and every `<p>` paragraph over 5 sentences.
 
-Every finding is located, quoted, and measured so the reader can fix the text itself. The thresholds are defaults, not laws — they are built to be overridden. The sentence splitter is hand-rolled, so the same page always gives the same answer on every system.
+Every finding is located, quoted, and measured so the reader can fix the text itself. The thresholds are defaults, not laws — they are built to be overridden. The client can set its own limits with the optional `maxWords` and `maxSentences` inputs. The sentence splitter is hand-rolled, so the same page always gives the same answer on every system.
 
 The answer also says how many prose blocks were checked. An empty findings list never looks like a clean report by accident.

@@ -38,6 +38,28 @@ const urlArg = z.object({
   ),
 });
 
+/**
+ * The check_readability arguments: the URL plus two optional readability
+ * limits. A client can check a page against its own style guide by setting
+ * them. The limits are described in the client's vocabulary, not in code
+ * words. This schema starts from the shared urlArg and adds the two limits
+ * on top.
+ */
+const readabilityArgs = urlArg.extend({
+  maxWords: z
+    .number()
+    .optional()
+    .describe(
+      "The longest sentence you accept, measured in words. A longer sentence is flagged. Leave it out to use the default of 20.",
+    ),
+  maxSentences: z
+    .number()
+    .optional()
+    .describe(
+      "The most sentences you accept in one paragraph. A paragraph with more sentences is flagged. Leave it out to use the default of 5.",
+    ),
+});
+
 const handler = createMcpHandler(
   (server) => {
     server.registerTool(
@@ -74,9 +96,9 @@ const handler = createMcpHandler(
         title: "Check a page's readability",
         description:
           "Fetch a public web page and run the readability finders over its body prose — sentence length and sentences per paragraph — returning each offending sentence or paragraph, located and measured.",
-        inputSchema: urlArg,
+        inputSchema: readabilityArgs,
       },
-      async ({ url }) => {
+      async ({ url, maxWords, maxSentences }) => {
         const page = await fetchPage(url);
         if (!page.ok) return fetchFailure(page);
         // Parse the page once. This tool reads only its own answer from it.
@@ -86,7 +108,12 @@ const handler = createMcpHandler(
             {
               type: "text",
               text: JSON.stringify(
-                readabilityAnswer(document, page.finalUrl),
+                // Pass the caller's own limits down to the finders. Omitted
+                // or nonsense values fall back to the defaults in finders.ts.
+                readabilityAnswer(document, page.finalUrl, {
+                  sentence_length: { maxWords },
+                  sentences_per_paragraph: { maxSentences },
+                }),
                 null,
                 2,
               ),

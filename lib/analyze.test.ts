@@ -71,6 +71,64 @@ describe("analyzePage", () => {
   });
 });
 
+describe("readabilityAnswer accepts a caller's own limits", () => {
+  // Two short sentences in one paragraph. The defaults (20 words, 5
+  // sentences) flag nothing here, so any finding must come from the caller's
+  // own limits reaching the finders.
+  const TWO_SHORT = `<html><head><title>Widgets Ltd</title></head><body><p>Short one. Short two.</p></body></html>`;
+
+  it("flags both sentences when the caller lowers maxWords", () => {
+    const document = parsePage(TWO_SHORT, realDom);
+    const answer = readabilityAnswer(document, "https://widgets.example.com/", {
+      sentence_length: { maxWords: 1 },
+    });
+    expect(answer.paragraphsScanned).toBe(1);
+    expect(answer.findings).toEqual([
+      expect.objectContaining({
+        finder: "sentence_length",
+        limit: 1,
+        measured: 2,
+      }),
+      expect.objectContaining({
+        finder: "sentence_length",
+        limit: 1,
+        measured: 2,
+      }),
+    ]);
+  });
+
+  it("flags the paragraph when the caller lowers maxSentences", () => {
+    const document = parsePage(TWO_SHORT, realDom);
+    const answer = readabilityAnswer(document, "https://widgets.example.com/", {
+      sentences_per_paragraph: { maxSentences: 1 },
+    });
+    expect(answer.findings).toEqual([
+      expect.objectContaining({
+        finder: "sentences_per_paragraph",
+        paragraphIndex: 0,
+        sentenceIndex: null,
+        measured: 2,
+        limit: 1,
+      }),
+    ]);
+  });
+
+  it("clamps nonsense limits to safe values and still answers", () => {
+    const document = parsePage(TWO_SHORT, realDom);
+    const answer = readabilityAnswer(document, "https://widgets.example.com/", {
+      sentence_length: { maxWords: -3 },
+      sentences_per_paragraph: { maxSentences: 2.7 },
+    });
+    expect(answer.paragraphsScanned).toBe(1);
+    // -3 clamps to 1, so both two-word sentences are flagged. 2.7 clamps to
+    // 2, so the two-sentence paragraph stays clean.
+    expect(answer.findings).toEqual([
+      expect.objectContaining({ finder: "sentence_length", limit: 1 }),
+      expect.objectContaining({ finder: "sentence_length", limit: 1 }),
+    ]);
+  });
+});
+
 describe("the page's HTML is parsed exactly once", () => {
   /**
    * A pretend DOM adapter that counts every parse call. It hands out a real

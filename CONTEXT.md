@@ -94,6 +94,13 @@ is used somewhere else, this file wins.
   finder flags any paragraph over the limit (5 by default) — but only real
   `<p>` paragraphs, never list or quote prose.
 
+- **maxWords** — the caller's own sentence-length limit. `check_readability`
+  accepts it as an optional input. The default is 20 words.
+
+- **maxSentences** — the caller's own sentences-per-paragraph limit.
+  `check_readability` accepts it as an optional input. The default is 5
+  sentences.
+
 - **Readability finder** — a check that *finds* problems and points at them;
   it does not hand out a pass/fail grade. Each one returns **findings**.
 
@@ -139,7 +146,9 @@ is used somewhere else, this file wins.
   description, canonical, og tags, robots meta, heading outline, image-alt
   coverage).
 
-- **check_readability** — the tool returning the readability findings.
+- **check_readability** — the tool returning the readability findings. It
+  accepts an optional `maxWords` and `maxSentences`. That lets a client check
+  a page against its own style guide.
 
 - **CI (Continuous Integration)** — GitHub's automatic checks: the type
   check and the unit tests, run on every push. There is no separate "build"

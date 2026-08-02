@@ -47,8 +47,26 @@ export function inspectAnswer(
 }
 
 /**
+ * The limits a caller may set, all optional. This is the same shape the
+ * finders already understand (see lib/finders.ts), so the server passes it
+ * through unchanged. An omitted or nonsense value falls back to a safe
+ * default inside the finders.
+ */
+export interface ReadabilityConfig {
+  /** The caller's own sentence-length limit, in words. */
+  sentence_length?: { maxWords?: number };
+  /** The caller's own sentences-per-paragraph limit. */
+  sentences_per_paragraph?: { maxSentences?: number };
+}
+
+/**
  * The check_readability answer. It reads a document the caller already parsed
  * and builds only this one answer — the readability findings.
+ *
+ * `config` is optional. When present, the finders use the caller's own limits
+ * instead of the defaults. This is how a client checks a page against its own
+ * style guide. The caller never has to clamp its own values: the finders turn
+ * nonsense input into safe defaults.
  *
  * The answer also says how many prose blocks were actually checked
  * (paragraphsScanned). This matters because an empty findings list has two
@@ -59,6 +77,7 @@ export function inspectAnswer(
 export function readabilityAnswer(
   document: Document,
   finalUrl: string,
+  config?: ReadabilityConfig,
 ): { url: string; paragraphsScanned: number; findings: Finding[] } {
   // Collect the prose blocks once, then use that same list for the count and
   // for the findings. They always agree because they read the same blocks.
@@ -66,7 +85,7 @@ export function readabilityAnswer(
   return {
     url: finalUrl,
     paragraphsScanned: blocks.length,
-    findings: runFinders(blocks),
+    findings: runFinders(blocks, config),
   };
 }
 
